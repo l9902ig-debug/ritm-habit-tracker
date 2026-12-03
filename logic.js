@@ -103,6 +103,10 @@
       }
     }
     if (dateStart === -1) throw new Error("Не нашла столбцы с датами вида 2026-11-24");
+    const goalIndex = header.findIndex(function (value) {
+      const text = value.toLowerCase();
+      return text === "цель в неделю" || text === "дней в неделю";
+    });
     const dailyIndex = header.findIndex(function (value) { return value.toLowerCase() === "цель в день"; });
     const unitIndex = header.findIndex(function (value) { return value.toLowerCase() === "единица"; });
     const dates = header.slice(dateStart);
@@ -113,7 +117,7 @@
       const name = (row[0] || "").trim();
       if (!name) continue;
       const id = "h" + r + "-" + Math.random().toString(36).slice(2, 7);
-      const goal = parseInt(row[2], 10);
+      const goal = parseInt(goalIndex !== -1 ? row[goalIndex] : row[2], 10);
       const dailyRaw = dailyIndex !== -1 ? parseInt(row[dailyIndex], 10) : 1;
       const dailyTarget = isNaN(dailyRaw) ? 1 : Math.min(50, Math.max(1, dailyRaw));
       habits.push({
@@ -161,7 +165,7 @@
   function toWideCsv(habits, marks) {
     const dates = collectDates(habits, marks);
     const rows = [];
-    rows.push(["Привычка", "Категория", "Цель в неделю", "Цель в день", "Единица"].concat(dates).map(escapeCell).join(","));
+    rows.push(["Привычка", "Категория", "Дней в неделю", "Цель в день", "Единица"].concat(dates).map(escapeCell).join(","));
     habits.forEach(function (habit) {
       const target = habit.dailyTarget || 1;
       const cells = [habit.name, habit.category, String(habit.goalPerWeek), String(target), habit.unit || ""];

@@ -19,7 +19,7 @@
           <div class="brand-sub">трекер привычек</div>
         </div>
       </div>
-      <span class="user" id="user-name"></span>
+      <button class="user" id="user-name" type="button" aria-label="Изменить имя"></button>
     </header>
     <main id="app"></main>
     <nav class="tabbar" aria-label="Разделы">
@@ -38,17 +38,32 @@
       <label>Категория
         <input name="category" type="text" maxlength="30" placeholder="Здоровье">
       </label>
-      <label>Цель в неделю
+      <label>Сколько дней в неделю
         <input name="goal" type="number" min="1" max="7" value="7">
+        <span class="hint">сколько дней из 7</span>
       </label>
       <label>Цель в день
         <input name="dailyTarget" type="number" min="1" max="50" value="1">
+        <span class="hint">сколько шагов за день, для галочки оставь 1</span>
       </label>
       <label>Единица
         <input name="unit" type="text" maxlength="20" placeholder="стакан, минута, страница">
       </label>
       <div class="dialog-actions">
         <button type="button" class="btn btn-ghost" data-close>Отмена</button>
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="name-dialog">
+    <form id="name-form">
+      <h2>Как тебя зовут?</h2>
+      <label>Имя
+        <input name="profileName" type="text" maxlength="30" placeholder="Например, Лена">
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-close-name>Отмена</button>
         <button type="submit" class="btn btn-primary">Сохранить</button>
       </div>
     </form>

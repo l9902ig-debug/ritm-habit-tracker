@@ -13,10 +13,13 @@
   const app = document.getElementById("app");
   const dialog = document.getElementById("habit-dialog");
   const form = document.getElementById("habit-form");
+  const nameDialog = document.getElementById("name-dialog");
+  const nameForm = document.getElementById("name-form");
   const importInput = document.getElementById("import-input");
   const toastEl = document.getElementById("toast");
 
   function normalize(input) {
+    if (typeof input.profileName !== "string") input.profileName = "";
     input.habits.forEach(function (habit) {
       if (!habit.dailyTarget) habit.dailyTarget = 1;
       if (typeof habit.unit !== "string") habit.unit = "";
@@ -40,7 +43,11 @@
         if (parsed && Array.isArray(parsed.habits) && parsed.marks) return normalize(parsed);
       }
     } catch (error) {}
-    return { habits: [], marks: {} };
+    return { habits: [], marks: {}, profileName: "" };
+  }
+
+  function displayName() {
+    return state.profileName || userName;
   }
 
   function saveState() {
@@ -141,7 +148,7 @@
     }
     return '<section class="hero">' +
       '<div class="hero-top"><p class="eyebrow">' + escapeHtml(formatLongDate(date)) + '</p>' +
-      '<p class="hello">Привет, ' + escapeHtml(userName) + '</p></div>' +
+      '<p class="hello">Привет, ' + escapeHtml(displayName()) + '</p></div>' +
       '<div class="progress-card">' +
       '<div class="ring" style="--p:' + percent + '"><span>' + percent + '%</span></div>' +
       '<div class="progress-text"><strong>' + doneCount + ' из ' + total + '</strong>' +
@@ -154,13 +161,13 @@
     const habits = activeHabits();
     let list = "";
     if (!habits.length) {
-      list = emptyState("Список пуст", "Добавь привычку: название, категорию и цель на неделю.");
+      list = emptyState("Список пуст", "Добавь привычку: название, категорию и сколько дней в неделю её выполнять.");
     } else {
       list = '<div class="list">' + habits.map(function (habit) {
         return '<article class="manage-row">' +
           '<span class="dot" style="background:' + habit.color + '"></span>' +
           '<div class="habit-main"><div class="habit-name">' + escapeHtml(habit.name) + '</div>' +
-          '<div class="habit-meta">' + escapeHtml(habit.category) + " · " + habit.goalPerWeek + " в неделю" + (habit.dailyTarget > 1 ? " · " + habit.dailyTarget + " " + escapeHtml(habit.unit || "шагов") + " в день" : "") + '</div></div>' +
+          '<div class="habit-meta">' + escapeHtml(habit.category) + " · " + habit.goalPerWeek + " " + plural(habit.goalPerWeek, "день", "дня", "дней") + " в неделю" + (habit.dailyTarget > 1 ? " · " + habit.dailyTarget + " " + escapeHtml(habit.unit || "шагов") + " в день" : "") + '</div></div>' +
           '<div class="row-actions">' +
           '<button class="icon-btn" data-edit="' + habit.id + '" type="button">Изменить</button>' +
           '<button class="icon-btn danger" data-delete="' + habit.id + '" type="button">Удалить</button>' +
@@ -201,7 +208,7 @@
         '<div class="stat-grid">' +
         '<div><span>Серия</span><strong>' + stats.streak + '</strong></div>' +
         '<div><span>За 30 дней</span><strong>' + month.done + " из " + month.total + '</strong></div>' +
-        '<div><span>Неделя</span><strong>' + stats.weekDone + " из " + stats.weekGoal + '</strong></div>' +
+        '<div><span>Дней за неделю</span><strong>' + stats.weekDone + " из " + stats.weekGoal + '</strong></div>' +
         '</div></article>';
     }).join("");
     return '<section class="section"><div class="section-head"><h1>Статистика</h1></div>' +
@@ -299,7 +306,8 @@
       { name: "Чтение", category: "Развитие", goalPerWeek: 7, dailyTarget: 4, unit: "по 5 минут" },
       { name: "Прогулка", category: "Спорт", goalPerWeek: 5, dailyTarget: 1, unit: "" }
     ];
-    state = { habits: [], marks: {} };
+    const savedName = state.profileName || "";
+    state = { habits: [], marks: {}, profileName: savedName };
     source.forEach(function (item, index) {
       const habit = {
         id: "demo" + index,
@@ -332,7 +340,7 @@
       try {
         const parsed = L.parseWideCsv(String(reader.result));
         if (state.habits.length && !confirm("Заменить текущие привычки данными из файла?")) return;
-        state = { habits: parsed.habits, marks: parsed.marks };
+        state = { habits: parsed.habits, marks: parsed.marks, profileName: state.profileName || "" };
         saveState();
         render();
         showToast("Загружено привычек: " + parsed.habits.length);
@@ -422,6 +430,37 @@
     if (event.target === dialog) dialog.close();
   });
 
+  function updateUserName() {
+    document.getElementById("user-name").textContent = displayName();
+  }
+
+  function openNameDialog() {
+    nameForm.elements.profileName.value = state.profileName || "";
+    nameDialog.showModal();
+    setTimeout(function () { nameForm.elements.profileName.focus(); }, 50);
+  }
+
+  nameForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    const value = nameForm.elements.profileName.value.trim();
+    state.profileName = value;
+    saveState();
+    updateUserName();
+    nameDialog.close();
+    render();
+    showToast(value ? "Имя сохранено" : "Будем звать тебя " + userName);
+  });
+
+  nameDialog.querySelectorAll("[data-close-name]").forEach(function (button) {
+    button.addEventListener("click", function () { nameDialog.close(); });
+  });
+
+  nameDialog.addEventListener("click", function (event) {
+    if (event.target === nameDialog) nameDialog.close();
+  });
+
+  document.getElementById("user-name").addEventListener("click", openNameDialog);
+
   importInput.addEventListener("change", function () {
     if (importInput.files && importInput.files[0]) importCsv(importInput.files[0]);
     importInput.value = "";
@@ -432,6 +471,6 @@
     tg.expand();
   }
 
-  document.getElementById("user-name").textContent = userName;
+  updateUserName();
   render();
 })();
