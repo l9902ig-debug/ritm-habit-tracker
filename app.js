@@ -109,7 +109,11 @@
       return L.isDone(habit, state.marks, date);
     }).length;
     const total = habits.length;
-    const percent = total ? Math.round(doneCount / total * 100) : 0;
+    const progressSum = habits.reduce(function (sum, habit) {
+      return sum + L.dayProgress(habit, state.marks, date);
+    }, 0);
+    const percent = total ? Math.round(progressSum / total * 100) : 0;
+    const hasSteps = habits.some(function (habit) { return (habit.dailyTarget || 1) > 1; });
     let body = "";
     if (!total) {
       body = emptyState("Пока нет привычек", "Добавь первую привычку или загрузи пример, чтобы посмотреть, как всё работает.");
@@ -152,7 +156,7 @@
       '<div class="progress-card">' +
       '<div class="ring" style="--p:' + percent + '"><span>' + percent + '%</span></div>' +
       '<div class="progress-text"><strong>' + doneCount + ' из ' + total + '</strong>' +
-      '<span>' + (total ? "привычек отмечено сегодня" : "привычек пока нет") + '</span></div>' +
+      '<span>' + (total ? "привычек закрыто сегодня" + (hasSteps ? ", процент с учётом шагов" : "") : "привычек пока нет") + '</span></div>' +
       '</div>' +
       '</section>' + body;
   }

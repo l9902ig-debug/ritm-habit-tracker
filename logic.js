@@ -189,6 +189,11 @@
     return countFor(habit, marks, date) >= (habit.dailyTarget || 1);
   }
 
+  function dayProgress(habit, marks, date) {
+    const target = Math.max(1, habit.dailyTarget || 1);
+    return Math.min(1, countFor(habit, marks, date) / target);
+  }
+
   function computeStats(habit, marks, today) {
     const created = habit.createdAt && habit.createdAt <= today ? habit.createdAt : today;
     const days = dateRange(created, today);
@@ -243,6 +248,7 @@
     computeStats: computeStats,
     rangeStats: rangeStats,
     countFor: countFor,
-    isDone: isDone
+    isDone: isDone,
+    dayProgress: dayProgress
   };
 });
