@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#5B8C6E">
+  <title>Ритм — трекер привычек</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <div class="phone">
+    <header class="topbar">
+      <div class="brand">
+        <img class="logo" src="assets/logo.svg" alt="">
+        <div>
+          <div class="brand-name">Ритм</div>
+          <div class="brand-sub">трекер привычек</div>
+        </div>
+      </div>
+      <span class="user" id="user-name"></span>
+    </header>
+    <main id="app"></main>
+    <nav class="tabbar" aria-label="Разделы">
+      <button class="tab is-active" data-view="today" type="button">Сегодня</button>
+      <button class="tab" data-view="habits" type="button">Привычки</button>
+      <button class="tab" data-view="stats" type="button">Статистика</button>
+    </nav>
+  </div>
+
+  <dialog id="habit-dialog">
+    <form id="habit-form">
+      <h2 id="dialog-title">Новая привычка</h2>
+      <label>Название
+        <input name="name" type="text" maxlength="60" required placeholder="Например, вода 2 литра">
+      </label>
+      <label>Категория
+        <input name="category" type="text" maxlength="30" placeholder="Здоровье">
+      </label>
+      <label>Цель в неделю
+        <input name="goal" type="number" min="1" max="7" value="7">
+      </label>
+      <label>Цель в день
+        <input name="dailyTarget" type="number" min="1" max="50" value="1">
+      </label>
+      <label>Единица
+        <input name="unit" type="text" maxlength="20" placeholder="стакан, минута, страница">
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-close>Отмена</button>
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <input type="file" id="import-input" accept=".csv,text/csv" hidden>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
